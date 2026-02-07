@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-heading {
+            color: white;
+            font-size: 42px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .calendar-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .month-year {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .search-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .date-input {
+            padding: 10px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .date-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            color: #e74c3c;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .calendar-body {
+            padding: 30px;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #e74c3c;
+            font-size: 14px;
+            padding: 10px 0;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f5f5f5;
+        }
+
+        .day:hover {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .day.empty:hover {
+            transform: none;
+        }
+
+        .day.today {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .day.today:hover {
+            background: linear-gradient(135deg, #d62c1a 0%, #a93226 100%);
+        }
+
+        @media (max-width: 480px) {
+            .month-year {
+                font-size: 24px;
+            }
+
+            .day {
+                font-size: 14px;
+            }
+
+            .weekday {
+                font-size: 12px;
+            }
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            margin-top: 30px;
+            padding: 30px;
+        }
+
+        .history-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .history-content {
+            color: #333;
+            line-height: 1.8;
+            min-height: 100px;
+        }
+
+        .history-placeholder {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .selected-date {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .day.selected {
+            background: #ffd6d6;
+            font-weight: 700;
+            border: 2px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="main-heading">Munim's Calendar Website</h1>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <div class="month-year" id="monthYear"></div>
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn">← Previous</button>
+                <button class="nav-btn" id="todayBtn">Today</button>
+                <button class="nav-btn" id="nextBtn">Next →</button>
+            </div>
+            <div class="search-bar">
+                <input type="text" class="date-input" id="dateInput" placeholder="Enter date (e.g., 2026-02-15)">
+                <button class="search-btn" id="searchBtn">Go to Date</button>
+            </div>
+        </div>
+        <div class="calendar-body">
+            <div class="weekdays">
+                <div class="weekday">Sun</div>
+                <div class="weekday">Mon</div>
+                <div class="weekday">Tue</div>
+                <div class="weekday">Wed</div>
+                <div class="weekday">Thu</div>
+                <div class="weekday">Fri</div>
+                <div class="weekday">Sat</div>
+            </div>
+            <div class="days" id="daysContainer"></div>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <div class="history-header">📜 Historical Events</div>
+        <div class="selected-date" id="selectedDate"></div>
+        <div class="history-content" id="historyContent">
+            <p class="history-placeholder">Click on any date to see historical events that occurred on that day throughout history.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let selectedDay = null;
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"];
+
+        async function fetchHistoricalEvents(day, month, year) {
+            const historyContent = document.getElementById('historyContent');
+            const selectedDateDiv = document.getElementById('selectedDate');
+            
+            selectedDateDiv.textContent = `${monthNames[month]} ${day}, ${year}`;
+            historyContent.innerHTML = '<p class="loading">Loading historical events...</p>';
+
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [
+                            {
+                                role: "user",
+                                content: `List 3-5 significant historical events that occurred on ${monthNames[month]} ${day} throughout history. For each event, provide the year and a brief description (2-3 sentences). Format as a clear list with years in bold. Make it engaging and informative.`
+                            }
+                        ],
+                    })
+                });
+
+                const data = await response.json();
+                const events = data.content[0].text;
+                
+                historyContent.innerHTML = events.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            } catch (error) {
+                historyContent.innerHTML = '<p style="color: #e74c3c;">Unable to fetch historical events. Please try again later.</p>';
+                console.error('Error fetching historical events:', error);
+            }
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Update header
+            document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // Get today's date for highlighting
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+            const todayDate = today.getDate();
+            
+            // Clear previous days
+            const daysContainer = document.getElementById('daysContainer');
+            daysContainer.innerHTML = '';
+            
+            // Add empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day empty';
+                daysContainer.appendChild(emptyDay);
+            }
+            
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day';
+                dayElement.textContent = day;
+                
+                // Highlight today
+                if (isCurrentMonth && day === todayDate) {
+                    dayElement.classList.add('today');
+                }
+                
+                // Add click event to fetch historical events
+                dayElement.addEventListener('click', function() {
+                    // Remove previous selection
+                    document.querySelectorAll('.day.selected').forEach(d => {
+                        if (!d.classList.contains('today')) {
+                            d.classList.remove('selected');
+                        }
+                    });
+                    
+                    // Add selection to clicked day (unless it's today, which keeps its style)
+                    if (!this.classList.contains('today')) {
+                        this.classList.add('selected');
+                    }
+                    
+                    selectedDay = day;
+                    fetchHistoricalEvents(day, month, year);
+                });
+                
+                daysContainer.appendChild(dayElement);
+            }
+        }
+
+        // Navigation buttons
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', () => {
+            currentDate = new Date();
+            renderCalendar();
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const dateInput = document.getElementById('dateInput').value;
+            const parsedDate = new Date(dateInput);
+            
+            if (!isNaN(parsedDate.getTime())) {
+                currentDate = parsedDate;
+                renderCalendar();
+                document.getElementById('dateInput').value = '';
+            } else {
+                alert('Please enter a valid date in format: YYYY-MM-DD (e.g., 2026-02-15)');
+            }
+        });
+
+        // Allow Enter key to search
+        document.getElementById('dateInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+
+        // Initial render
+        renderCalendar();
+    </script>
+</body>
+</html>
